@@ -1,70 +1,83 @@
-# Getting Started with Create React App
+# jose.com.co
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A personal site for [Jose Vera](https://jose.com.co) that boots like a CRT and lands on a Windows 95 desktop. The portfolio lives in WordPad. The rest of the desktop is a playable JoseOS: Explorer, Internet Explorer, Inbox, Recycle Bin, and a Start menu.
 
-## Available Scripts
+Live site: [https://jose.com.co](https://jose.com.co)
 
-In the project directory, you can run:
+## What it is
 
-### `yarn start`
+The page is framed as a PanaSync monitor. After a fake Linux boot, you get a teal Win95 desktop with icons, overlapping windows, a taskbar, and a Start menu.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+Double-click an icon (or use Start) to open a small replica of the original software:
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+| Icon | App |
+| --- | --- |
+| portfolio.rtf | WordPad — the CV, with working File / Edit / View / Insert / Help menus |
+| Mi PC | My Computer / Explorer — drives, folders, views, delete, properties |
+| Recycle Bin | Restore or empty items deleted from Explorer |
+| My Briefcase | Briefcase files and Update All |
+| Network | Network Neighborhood |
+| Inbox | Microsoft Exchange — folders, preview, compose |
+| The Internet | Internet Explorer 4 — address bar, Favorites, Back / Forward / Home |
 
-### `yarn test`
+Windows minimize, maximize, close, and raise on focus. The taskbar switches between them. Start has Programs, Run, Help, and Shut Down (including the old “safe to turn off” screen).
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## History
 
-### `yarn build`
+The site started in September 2021 as a Create React App project. The idea was always the same: a CRT bezel, a boot sequence, then a Windows 95 desktop with the CV inside a single `portfolio.rtf` window.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+For years that desktop was mostly set dressing. Icons could be dragged, the taskbar showed the time, and the WordPad chrome was painted on — File, Edit, View, Help did nothing. The only real content was the About text and the job list, which Jose updated by hand:
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+- **2021** — first version after the CRA scaffold
+- **2023** — Skillshare-era refresh
+- **2024** — ReachSuite / Consensus update
+- **April 2026** — latest content pass before this rewrite
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+The look came from leftover Win95 / GeoCities energy: `gifcities` GIFs, CodePen window chrome, and a lot of inline base64 icons.
 
-### `yarn eject`
+## The 2026 AI refactor
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+In September 2026 the site was updated again in Cursor, working with an AI coding assistant (Grok). Two jobs landed in the same pass:
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+1. **CV** — About and experience were rewritten from Jose’s latest resume (Team Lead at Consensus, 14 years, Ottawa).
+2. **Desktop** — the decorative shell was turned into a real window manager.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+The old JavaScript one-offs (`DesktopWindow`, `DesktopIcons`, `WindowsNavbar`, a single `portfolio` view) were removed. The app is TypeScript now, with shared pieces instead of a copy-pasted window per icon:
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+- `DesktopContext` — open / focus / minimize / maximize, a small virtual filesystem, mail, power
+- `Window` + `MenuBar` — title bar, menus, status bar, drag
+- `ExplorerApp` — My Computer, Recycle Bin, Briefcase, and Network
+- App hosts for WordPad, Internet Explorer, Inbox, and the dialogs (About, Run, Find, Shut Down)
 
-## Learn More
+The WordPad document is still the CV, but the menus work: save, print, format, find, About. Explorer can delete into the Recycle Bin and restore. Inbox can send mail to Sent Items. IE has an address bar and Favorites.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+The visual language stayed on purpose. This was a refactor of behavior and structure, not a redesign.
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+## Run it locally
 
-### Code Splitting
+```bash
+npm install
+npm start
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+Then open [http://localhost:3000](http://localhost:3000). The boot screen runs once; after that `localStorage.startup` skips it.
 
-### Analyzing the Bundle Size
+```bash
+npm run build
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+writes a production bundle to `build/`.
 
-### Making a Progressive Web App
+## Layout
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `yarn build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+```
+src/
+  App.tsx                 # boot vs desktop
+  context/DesktopContext.tsx
+  components/
+    window/               # Window, MenuBar, ExplorerView
+    desktop/              # icons, Start, taskbar
+    apps/                 # WordPad, IE, Inbox, Explorer, dialogs
+  data/                   # CV, filesystem, mail, app metadata, icons
+  views/boot.tsx
+```
