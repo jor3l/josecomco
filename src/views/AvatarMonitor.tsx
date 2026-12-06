@@ -26,6 +26,16 @@ const AvatarMonitor = ({ url }: Props) => {
 		return () => window.removeEventListener('message', onMessage);
 	}, [url]);
 
+	return (<iframe
+					ref={frame}
+					className='avatar-frame'
+					src={url.href}
+					title='Virtual Jose'
+					allow='microphone; autoplay; fullscreen; clipboard-write'
+				/>);
+
+	/*
+
 	return (
 		<div className='panasync'>
 			<header className='panasync-brand'>
@@ -55,7 +65,7 @@ const AvatarMonitor = ({ url }: Props) => {
 				</div>
 			</footer>
 		</div>
-	);
+	);*/
 };
 
 export default AvatarMonitor;
