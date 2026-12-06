@@ -1,0 +1,29 @@
+#!/bin/sh
+# Writes /config.js from AVATAR_URL and works out the Permissions-Policy header for nginx's template.
+# Sourced by the nginx image's entrypoint before it fills in /etc/nginx/templates.
+
+avatar_url=$(printf '%s' "${AVATAR_URL:-}" | tr -d '\r\n')
+avatar_origin=""
+case "$avatar_url" in
+  http://*|https://*)
+    # scheme://host[:port], with everything after the host removed.
+    avatar_origin=$(printf '%s' "$avatar_url" | sed -E 's#^(https?://[^/?\#]+).*#\1#')
+    ;;
+  "") ;;
+  *)
+    echo "15-avatar-config: AVATAR_URL must start with http:// or https://, ignoring it" >&2
+    avatar_url=""
+    ;;
+esac
+
+# JSON-escape backslashes and quotes so the URL can't break out of the string.
+escaped=$(printf '%s' "$avatar_url" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' -e 's#</#<\\/#g')
+printf 'window.JOSECOMCO_CONFIG = { avatarUrl: "%s" };\n' "$escaped" > /usr/share/nginx/html/config.js
+
+if [ -n "$avatar_origin" ]; then
+  export PERMISSIONS_POLICY="microphone=(self \"$avatar_origin\"), autoplay=(self \"$avatar_origin\"), fullscreen=(self \"$avatar_origin\"), camera=(), geolocation=()"
+  echo "15-avatar-config: avatar frame at $avatar_origin"
+else
+  export PERMISSIONS_POLICY="microphone=(), camera=(), geolocation=()"
+  echo "15-avatar-config: no AVATAR_URL, the classic desktop is the home page"
+fi

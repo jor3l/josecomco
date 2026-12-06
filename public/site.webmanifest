@@ -1,0 +1,14 @@
+{
+  "id": "/",
+  "name": "JoseAI",
+  "short_name": "JoseAI",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#dadbcd",
+  "background_color": "#f5f9ff",
+  "icons": [
+    {"src": "/icons/icon-192.png", "type": "image/png", "sizes": "192x192", "purpose": "any"},
+    {"src": "/icons/icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any maskable"}
+  ]
+}

@@ -74,3 +74,32 @@ a {
   color: white;
   text-decoration: underline;
 }
+
+/* Shown on the classic desktop when the avatar reports it is offline for maintenance. */
+.maintenance-notice {
+  position: fixed;
+  z-index: 7000;
+  left: 50%;
+  bottom: 48px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(460px, calc(100% - 22px));
+  padding: 8px 8px 8px 12px;
+  background: silver;
+  color: #000;
+  border: 2px solid;
+  border-color: #fff #000 #000 #fff;
+  font: 400 13px/1.4 Tahoma, sans-serif;
+}
+.maintenance-notice p { flex: 1; }
+.maintenance-notice button {
+  width: 22px;
+  height: 22px;
+  background: silver;
+  border: 2px solid;
+  border-color: #fff #000 #000 #fff;
+  font: inherit;
+  cursor: pointer;
+}
