@@ -80,7 +80,7 @@ src/
     apps/                 # WordPad, IE, Inbox, Explorer, dialogs
   data/                   # CV, filesystem, mail, app metadata, icons
   views/boot.tsx
-  views/AvatarMonitor.tsx # PanaSync bezel around the Virtual Jose iframe
+  views/AvatarMonitor.tsx # full-window Virtual Jose iframe and its messages
   config.ts               # reads window.JOSECOMCO_CONFIG (AVATAR_URL)
 docker/                   # nginx template + startup script that writes config.js
 ```
@@ -91,7 +91,7 @@ The site now has three entry points:
 
 | URL | What you get |
 | --- | --- |
-| `/` | The PanaSync monitor with **Virtual Jose** inside it, in an iframe pointing at `AVATAR_URL`. On phones the bezel goes away and the avatar fills the screen. If `AVATAR_URL` is empty, `/` shows the classic desktop instead. |
+| `/` | **Virtual Jose** filling the window, in an iframe pointing at `AVATAR_URL`. The avatar draws its own experience, with no monitor around it. If `AVATAR_URL` is empty, `/` shows the classic desktop instead. |
 | `/?view=classic` | The Win95 JoseOS desktop. A **JoseAI** icon on the desktop goes back to the avatar. |
 | `/cv` | The static, printable CV (`public/cv.html`). Search engines and link previews get this page on `/` too. |
 
@@ -99,21 +99,19 @@ The avatar itself lives in its own container (the Virtual Me customer container 
 
 ### Talking to the avatar frame
 
-The iframe can ask the page to switch views with `postMessage`. Only messages from the `AVATAR_URL` origin and from the frame itself are accepted.
+The avatar tells the page when the visitor leaves the experience, with `postMessage`. Only messages from the `AVATAR_URL` origin and from the frame itself are accepted.
 
 ```js
-parent.postMessage({ type: 'virtualme:navigate', to: 'classic' }, 'https://jose.com.co'); // or to: 'cv'
-parent.postMessage({ type: 'virtualme:status', state: 'maintenance' }, 'https://jose.com.co'); // falls back to classic with a notice
+parent.postMessage({ type: 'virtualme:exit' }, 'https://jose.com.co');                          // Exit the experience: opens the classic desktop
+parent.postMessage({ type: 'virtualme:status', state: 'maintenance' }, 'https://jose.com.co');  // JoseAI is off: classic desktop with a notice
+parent.postMessage({ type: 'virtualme:status', state: 'unavailable' }, 'https://jose.com.co');  // conversation cannot continue: classic desktop
 ```
 
-### What the avatar side needs
+`virtualme:navigate` (`to: 'classic'` or `'cv'`) from older avatar builds still works.
 
-For the avatar to work inside the frame, the avatar container must:
+### What the avatar side does
 
-- send `Content-Security-Policy: frame-ancestors https://jose.com.co` (instead of `X-Frame-Options: DENY`),
-- allow the mic and audio for the parent with `Permissions-Policy: microphone=(self "https://jose.com.co"), autoplay=(self "https://jose.com.co")`,
-- mark its session cookie `SameSite=None; Secure; Partitioned` (or keep the session in memory), since it is now a third-party frame,
-- skip drawing its own monitor bezel when it is embedded (`window.top !== window`).
+The Virtual Me container shows **Exit the experience** only when it is framed, sends `Content-Security-Policy: frame-ancestors` from its `FRAME_ANCESTORS` setting (set it to `https://jose.com.co`), and marks its session cookie `SameSite=None; Secure; Partitioned` over HTTPS. It has no monitor, CV or classic view of its own.
 
 ## Deploy with Docker / Portainer
 
