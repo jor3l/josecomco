@@ -1,0 +1,12 @@
+# Portainer: Stacks > Add stack > Repository, pointing at this repo and this file.
+services:
+  josecomco:
+    build: .
+    pull_policy: build
+    restart: unless-stopped
+    ports:
+      - "${PUBLIC_BIND_IP:-0.0.0.0}:${HOST_PORT:-8080}:80"
+    environment:
+      # Full URL of the avatar page shown inside the monitor, for example https://jose.<your-domain>/
+      # Empty: the classic desktop is the home page.
+      AVATAR_URL: ${AVATAR_URL:-}

@@ -80,4 +80,53 @@ src/
     apps/                 # WordPad, IE, Inbox, Explorer, dialogs
   data/                   # CV, filesystem, mail, app metadata, icons
   views/boot.tsx
+  views/AvatarMonitor.tsx # PanaSync bezel around the Virtual Jose iframe
+  config.ts               # reads window.JOSECOMCO_CONFIG (AVATAR_URL)
+docker/                   # nginx template + startup script that writes config.js
 ```
+
+## Three views (December 2026)
+
+The site now has three entry points:
+
+| URL | What you get |
+| --- | --- |
+| `/` | The PanaSync monitor with **Virtual Jose** inside it, in an iframe pointing at `AVATAR_URL`. On phones the bezel goes away and the avatar fills the screen. If `AVATAR_URL` is empty, `/` shows the classic desktop instead. |
+| `/?view=classic` | The Win95 JoseOS desktop. A **JoseAI** icon on the desktop goes back to the avatar. |
+| `/cv` | The static, printable CV (`public/cv.html`). Search engines and link previews get this page on `/` too. |
+
+The avatar itself lives in its own container (the Virtual Me customer container on its subdomain). This repo only frames it.
+
+### Talking to the avatar frame
+
+The iframe can ask the page to switch views with `postMessage`. Only messages from the `AVATAR_URL` origin and from the frame itself are accepted.
+
+```js
+parent.postMessage({ type: 'virtualme:navigate', to: 'classic' }, 'https://jose.com.co'); // or to: 'cv'
+parent.postMessage({ type: 'virtualme:status', state: 'maintenance' }, 'https://jose.com.co'); // falls back to classic with a notice
+```
+
+### What the avatar side needs
+
+For the avatar to work inside the frame, the avatar container must:
+
+- send `Content-Security-Policy: frame-ancestors https://jose.com.co` (instead of `X-Frame-Options: DENY`),
+- allow the mic and audio for the parent with `Permissions-Policy: microphone=(self "https://jose.com.co"), autoplay=(self "https://jose.com.co")`,
+- mark its session cookie `SameSite=None; Secure; Partitioned` (or keep the session in memory), since it is now a third-party frame,
+- skip drawing its own monitor bezel when it is embedded (`window.top !== window`).
+
+## Deploy with Docker / Portainer
+
+The `Dockerfile` builds the React app and serves it with nginx. `compose.yaml` is ready for a Portainer git stack.
+
+1. In Portainer, go to **Stacks → Add stack → Repository**.
+2. Repository URL: this repo. Reference: `refs/heads/main`. Compose path: `compose.yaml`.
+3. Environment variables:
+   - `AVATAR_URL`: the full URL of the avatar, e.g. `https://jose.example.com/`. Leave empty to make the classic desktop the home page.
+   - `HOST_PORT`: the host port to publish (default `8080`).
+   - `PUBLIC_BIND_IP`: optional, e.g. `127.0.0.1` when a reverse proxy sits in front.
+4. Deploy. To update later, use **Pull and redeploy**; the image is rebuilt from the repo.
+
+`AVATAR_URL` is read when the container starts, so changing it only needs a restart, not a rebuild. The container writes `config.js` and the `Permissions-Policy` header from it.
+
+The build runs on the Raspberry Pi itself (ARM images exist for both `node:20-alpine` and `nginx:1.27-alpine`). The first build is slow; later builds reuse the cached `npm ci` layer.
